@@ -6,8 +6,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.ViewModelProvider
 import androidx.room.Room
+
 import com.example.mediacollection.data.MediaDatabase
 import com.example.mediacollection.data.MediaViewModelFactory
+import com.example.mediacollection.ui.AppNavigation
 import com.example.mediacollection.ui.MediaScreen
 import com.example.mediacollection.ui.MediaViewModel
 
@@ -39,7 +41,7 @@ class MainActivity : ComponentActivity() {
         )[MediaViewModel::class.java]
 
         setContent {
-            MediaScreen(viewModel = viewModel)
+            AppNavigation(viewModel = viewModel)
         }
     }
 }

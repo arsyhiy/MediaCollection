@@ -2,10 +2,7 @@ package com.example.mediacollection.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.mediacollection.data.Category
-import com.example.mediacollection.data.CategoryDao
-import com.example.mediacollection.data.Media
-import com.example.mediacollection.data.MediaDAO
+
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -13,6 +10,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
+import com.example.mediacollection.data.Category
+import com.example.mediacollection.data.CategoryDao
+import com.example.mediacollection.data.Media
+import com.example.mediacollection.data.MediaDAO
 
 class MediaViewModel(
     private val mediaDao: MediaDAO,

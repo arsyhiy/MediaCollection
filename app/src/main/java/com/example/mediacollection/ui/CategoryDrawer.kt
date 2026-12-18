@@ -1,3 +1,4 @@
+
 package com.example.mediacollection.ui
 
 import androidx.compose.foundation.layout.Column
@@ -5,14 +6,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.mediacollection.data.Category
@@ -22,12 +21,8 @@ fun CategoryDrawer(
     categories: List<Category>,
     selectedCategoryId: Int?,
     onSelect: (Int?) -> Unit,
-    onAddCategory: (String) -> Unit
+    onAddCategory: () -> Unit
 ) {
-    var categoryName by remember {
-        mutableStateOf("")
-    }
-
     ModalDrawerSheet {
         Column(
             modifier = Modifier.padding(16.dp)
@@ -70,26 +65,11 @@ fun CategoryDrawer(
 
             Spacer(Modifier.height(16.dp))
 
-            OutlinedTextField(
-                value = categoryName,
-                onValueChange = { categoryName = it },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Новая категория") },
-                singleLine = true
+            NavigationDrawerItem(
+                label = { Text("Добавить категорию") },
+                selected = false,
+                onClick = onAddCategory
             )
-
-            Spacer(Modifier.height(8.dp))
-
-            Button(
-                onClick = {
-                    onAddCategory(categoryName)
-                    categoryName = ""
-                },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = categoryName.isNotBlank()
-            ) {
-                Text("Создать категорию")
-            }
         }
     }
 }

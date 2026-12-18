@@ -1,50 +1,35 @@
-
 package com.example.mediacollection.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import android.net.Uri
+import android.widget.ImageView
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Card
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberDrawerState
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.mediacollection.data.Media
+import com.example.mediacollection.data.MediaWithImages
 import kotlinx.coroutines.launch
+import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MediaScreen(
     viewModel: MediaViewModel,
     onAddMedia: () -> Unit,
-    onAddCategory: () -> Unit
+    onAddCategory: () -> Unit,
+    onMediaClick: (Int) -> Unit
 ) {
-    val media by viewModel.media.collectAsStateWithLifecycle()
+    val media by viewModel.mediaWithImages.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val selectedCategoryId by
     viewModel.selectedCategoryId.collectAsStateWithLifecycle()
@@ -52,7 +37,6 @@ fun MediaScreen(
     val drawerState = rememberDrawerState(
         initialValue = DrawerValue.Closed
     )
-
     val scope = rememberCoroutineScope()
 
     val currentTitle = when (selectedCategoryId) {
@@ -136,12 +120,15 @@ fun MediaScreen(
                 ) {
                     items(
                         items = media,
-                        key = { it.id }
+                        key = { it.media.id }
                     ) { item ->
                         MediaItem(
-                            media = item,
+                            item = item,
+                            onClick = {
+                                onMediaClick(item.media.id)
+                            },
                             onDelete = {
-                                viewModel.deleteMedia(item)
+                                viewModel.deleteMedia(item.media)
                             }
                         )
                     }
@@ -153,36 +140,62 @@ fun MediaScreen(
 
 @Composable
 fun MediaItem(
-    media: Media,
+    item: MediaWithImages,
+    onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Text(
-                text = media.title,
-                style = MaterialTheme.typography.titleMedium
-            )
-
-            if (media.description.isNotBlank()) {
-                Spacer(Modifier.height(4.dp))
-
-                Text(
-                    text = media.description,
-                    style = MaterialTheme.typography.bodyMedium
-                )
+        Column {
+            val firstImage = item.images.minByOrNull {
+                it.position
             }
 
-            Spacer(Modifier.height(8.dp))
+            if (firstImage != null) {
+                AndroidView(
+                    factory = { context ->
+                        ImageView(context).apply {
+                            scaleType = ImageView.ScaleType.CENTER_CROP
+                        }
+                    },
+                    update = { imageView ->
+                        imageView.setImageURI(
+                            Uri.fromFile(File(firstImage.uri))
+                        )
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(190.dp)
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(120.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Нет фотографии")
+                }
+            }
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(onClick = onDelete) {
+                Text(
+                    text = item.media.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f)
+                )
+
+                TextButton(
+                    onClick = onDelete
+                ) {
                     Text("Удалить")
                 }
             }

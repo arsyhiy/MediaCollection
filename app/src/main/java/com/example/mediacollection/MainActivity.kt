@@ -1,3 +1,4 @@
+
 package com.example.mediacollection
 
 import android.os.Bundle
@@ -10,7 +11,6 @@ import androidx.room.Room
 import com.example.mediacollection.data.MediaDatabase
 import com.example.mediacollection.data.MediaViewModelFactory
 import com.example.mediacollection.ui.AppNavigation
-import com.example.mediacollection.ui.MediaScreen
 import com.example.mediacollection.ui.MediaViewModel
 
 class MainActivity : ComponentActivity() {
@@ -32,7 +32,8 @@ class MainActivity : ComponentActivity() {
 
         val factory = MediaViewModelFactory(
             database.mediaDao(),
-            database.categoryDao()
+            database.categoryDao(),
+            applicationContext
         )
 
         val viewModel = ViewModelProvider(

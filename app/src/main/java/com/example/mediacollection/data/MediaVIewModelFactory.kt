@@ -1,12 +1,14 @@
 package com.example.mediacollection.data
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.mediacollection.ui.MediaViewModel
 
 class MediaViewModelFactory(
     private val mediaDao: MediaDAO,
-    private val categoryDao: CategoryDao
+    private val categoryDao: CategoryDao,
+    private val context: Context
 ) : ViewModelProvider.Factory {
 
     override fun <T : ViewModel> create(
@@ -16,7 +18,8 @@ class MediaViewModelFactory(
             @Suppress("UNCHECKED_CAST")
             return MediaViewModel(
                 mediaDao,
-                categoryDao
+                categoryDao,
+                context.applicationContext
             ) as T
         }
 

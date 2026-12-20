@@ -107,15 +107,14 @@ class MediaViewModel(
         }
     }
 
-    // Создание Media вместе с фотографиями
-
-    fun addMedia(
-        title: String,
-        description: String,
-        imageUris: List<Uri>,
-        onSaved: () -> Unit,
-        onError: (String) -> Unit
-    ) {
+fun addMedia(
+    title: String,
+    description: String,
+    categoryId: Int?,
+    imageUris: List<Uri>,
+    onSaved: () -> Unit,
+    onError: (String) -> Unit
+){
         val normalizedTitle = title.trim()
         val normalizedDescription = description.trim()
 

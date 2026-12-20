@@ -20,7 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.mediacollection.data.MediaWithImages
 import kotlinx.coroutines.launch
 import java.io.File
-
+import androidx.compose.ui.text.font.FontWeight
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MediaScreen(
@@ -41,7 +41,6 @@ fun MediaScreen(
 
     val currentTitle = when (selectedCategoryId) {
         null -> "Все записи"
-        MediaViewModel.UNCATEGORIZED_ID -> "Без категории"
         else -> categories
             .find { it.id == selectedCategoryId }
             ?.name ?: "Категория"
@@ -74,17 +73,6 @@ fun MediaScreen(
                     title = {
                         Text(currentTitle)
                     },
-                    navigationIcon = {
-                        TextButton(
-                            onClick = {
-                                scope.launch {
-                                    drawerState.open()
-                                }
-                            }
-                        ) {
-                            Text("Категории")
-                        }
-                    }
                 )
             },
             floatingActionButton = {
@@ -138,59 +126,110 @@ fun MediaScreen(
     }
 }
 
+//@Composable
+//fun MediaItem(
+//    item: MediaWithImages,
+//    onClick: () -> Unit,
+//    onDelete: () -> Unit
+//) {
+//    Card(
+//        modifier = Modifier
+//            .fillMaxWidth()
+//            .clickable(onClick = onClick)
+//    ) {
+//        Column {
+//            val firstImage = item.images.minByOrNull {
+//                it.position
+//            }
+//
+//            if (firstImage != null) {
+//                AndroidView(
+//                    factory = { context ->
+//                        ImageView(context).apply {
+//                            scaleType = ImageView.ScaleType.CENTER_CROP
+//                        }
+//                    },
+//                    update = { imageView ->
+//                        imageView.setImageURI(
+//                            Uri.fromFile(File(firstImage.uri))
+//                        )
+//                    },
+//                    modifier = Modifier
+//                        .fillMaxWidth()
+//                        .height(190.dp)
+//                )
+//            } else {
+//                Box(
+//                    modifier = Modifier
+//                        .fillMaxWidth()
+//                        .height(120.dp),
+//                    contentAlignment = Alignment.Center
+//                ) {
+//                    Text("Нет фотографии")
+//                }
+//            }
+//
+//            Row(
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .padding(start = 16.dp, end = 8.dp),
+//                verticalAlignment = Alignment.CenterVertically
+//            ) {
+//                Text(
+//                    text = item.media.title,
+//                    style = MaterialTheme.typography.titleMedium,
+//                    modifier = Modifier.weight(1f)
+//                )
+//
+//                TextButton(
+//                    onClick = onDelete
+//                ) {
+//                    Text("Удалить")
+//                }
+//            }
+//        }
+//    }
+//}
+
+
 @Composable
 fun MediaItem(
     item: MediaWithImages,
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val firstImage = item.images.minByOrNull {
+        it.position
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
     ) {
-        Column {
-            val firstImage = item.images.minByOrNull {
-                it.position
-            }
-
-            if (firstImage != null) {
-                AndroidView(
-                    factory = { context ->
-                        ImageView(context).apply {
-                            scaleType = ImageView.ScaleType.CENTER_CROP
-                        }
-                    },
-                    update = { imageView ->
-                        imageView.setImageURI(
-                            Uri.fromFile(File(firstImage.uri))
-                        )
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(190.dp)
-                )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(120.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Нет фотографии")
-                }
-            }
-
-            Row(
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(132.dp)
+        ) {
+            // Левая часть — название и удаление
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .padding(
+                        start = 16.dp,
+                        top = 12.dp,
+                        bottom = 4.dp,
+                        end = 8.dp
+                    ),
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
                     text = item.media.title,
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f)
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
                 )
 
                 TextButton(
@@ -199,6 +238,39 @@ fun MediaItem(
                     Text("Удалить")
                 }
             }
+
+            // Правая часть — фотография
+            if (firstImage != null) {
+                AndroidView(
+                    factory = { context ->
+                        ImageView(context).apply {
+                            scaleType =
+                                ImageView.ScaleType.CENTER_CROP
+                        }
+                    },
+                    update = { imageView ->
+                        imageView.setImageURI(
+                            Uri.fromFile(File(firstImage.uri))
+                        )
+                    },
+                    modifier = Modifier
+                        .width(96.dp)
+                        .fillMaxHeight()
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .width(96.dp)
+                        .fillMaxHeight(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        "Нет фото",
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            }
         }
     }
 }
+

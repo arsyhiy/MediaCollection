@@ -1,4 +1,3 @@
-
 package com.example.mediacollection.ui
 
 import androidx.compose.foundation.layout.Column
@@ -31,7 +30,9 @@ fun CategoryDrawer(
                 text = "Категории",
                 style = MaterialTheme.typography.titleLarge
             )
-
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
             Spacer(Modifier.height(16.dp))
 
             NavigationDrawerItem(
@@ -39,19 +40,7 @@ fun CategoryDrawer(
                 selected = selectedCategoryId == null,
                 onClick = { onSelect(null) }
             )
-
-            NavigationDrawerItem(
-                label = { Text("Без категории") },
-                selected = selectedCategoryId ==
-                        MediaViewModel.UNCATEGORIZED_ID,
-                onClick = {
-                    onSelect(MediaViewModel.UNCATEGORIZED_ID)
-                }
-            )
-
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 8.dp)
-            )
+            Spacer(Modifier.height(16.dp))
 
             categories.forEach { category ->
                 NavigationDrawerItem(
@@ -65,6 +54,9 @@ fun CategoryDrawer(
 
             Spacer(Modifier.height(16.dp))
 
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
             NavigationDrawerItem(
                 label = { Text("Добавить категорию") },
                 selected = false,
